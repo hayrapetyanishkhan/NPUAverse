@@ -1,0 +1,94 @@
+.app-toast {
+  position: fixed;
+  z-index: 3000;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(420px, calc(100vw - 2rem));
+  padding: 0.9rem 1rem;
+  border: 1px solid #c9d9ec;
+  border-left: 4px solid #00357a;
+  border-radius: 10px;
+  background: #fff;
+  color: #17324f;
+  box-shadow: 0 12px 32px rgb(15 35 60 / 16%);
+}
+
+.app-toast-error {
+  border-left-color: #b42318;
+}
+
+.app-toast button {
+  border: 0;
+  background: none;
+  color: #526579;
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.app-confirm-overlay {
+  position: fixed;
+  z-index: 3100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(6 28 56 / 48%);
+}
+
+.app-confirm-dialog {
+  width: min(440px, 100%);
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: #fff;
+  color: #19304a;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 20%);
+}
+
+.app-confirm-dialog h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.2rem;
+}
+
+.app-confirm-dialog p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.app-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.app-confirm-actions button {
+  min-height: 40px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #c9d9ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #00357a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-confirm-actions .app-confirm-primary {
+  border-color: #00357a;
+  background: #00357a;
+  color: #fff;
+}
+
+.app-confirm-actions button:hover {
+  filter: brightness(0.94);
+}
+
+.app-confirm-actions button:focus-visible,
+.app-toast button:focus-visible {
+  outline: 2px solid #00357a;
+  outline-offset: 2px;
+}

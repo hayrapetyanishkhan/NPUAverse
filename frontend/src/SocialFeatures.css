@@ -1,0 +1,301 @@
+.social-comments-list {
+  display: grid;
+  gap: 0.85rem;
+}
+.social-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.social-comment-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eef3f9;
+}
+.social-comment-main {
+  min-width: 0;
+  flex: 1;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: #f3f6fa;
+  color: #17243b;
+}
+.social-comment-main strong {
+  font-size: 0.87rem;
+  color: var(--text-primary, #17243b);
+}
+.social-comment-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.social-comment-menu {
+  position: relative;
+  flex: none;
+}
+.social-comment-menu-toggle {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.social-comment-menu-toggle:hover,
+.social-comment-menu-toggle:focus-visible {
+  background: #e4ebf4;
+}
+.social-comment-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 145px;
+  padding: 0.25rem;
+  border: 1px solid #d8e1ec;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 30, 54, 0.16);
+}
+.social-comment-menu-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #17243b;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+.social-comment-menu-dropdown button:hover,
+.social-comment-menu-dropdown button:focus-visible {
+  background: #edf3fa;
+}
+.social-comment-main p {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  color: #17243b;
+}
+.social-comment-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.35rem;
+}
+.social-comment-actions button,
+.social-load-more {
+  border: 0;
+  background: none;
+  color: #075eab;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+.social-comment-actions button:hover,
+.social-load-more:hover {
+  text-decoration: underline;
+}
+.social-comment-actions button[aria-pressed='true'] {
+  color: #00357a;
+}
+.social-replies,
+.social-reply-form,
+.social-reply-more {
+  margin-left: 2.6rem;
+}
+.social-replies {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid #d9e5f4;
+}
+.social-reply {
+  margin-top: 0.35rem;
+}
+.social-reply .social-comment-avatar {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+.social-reply-form,
+.social-new-comment {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.social-reply-form input,
+.social-new-comment input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #ced8e4;
+  border-radius: 20px;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+}
+.social-reply-form button,
+.social-new-comment button {
+  border: 0;
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  background: #0a66c2;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.social-reply-form button:disabled,
+.social-new-comment button:disabled {
+  background: #c8d2de;
+  cursor: default;
+}
+.social-helper {
+  color: #738094;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+.social-error {
+  color: #b42318;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.social-report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 30, 54, 0.55);
+  padding: 1rem;
+}
+.social-report-modal {
+  width: min(100%, 520px);
+  max-height: 90vh;
+  overflow: auto;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.22);
+}
+.social-report-modal header,
+.social-report-modal footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid #e7edf4;
+}
+.social-report-modal h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.social-report-modal header button {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.8rem;
+  color: #536173;
+  cursor: pointer;
+}
+.social-report-body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem 1.35rem;
+}
+.social-report-body > p {
+  margin: 0 0 0.35rem;
+}
+.social-report-body > label:not(.social-report-description) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.social-report-body > label:hover {
+  background: #f3f7fc;
+}
+.social-report-body input[type='radio'] {
+  accent-color: #0a66c2;
+}
+.social-report-description {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.social-report-description textarea {
+  resize: vertical;
+  border: 1px solid #ced8e4;
+  border-radius: 8px;
+  padding: 0.6rem;
+  font: inherit;
+  font-weight: 400;
+}
+.social-report-modal footer {
+  justify-content: flex-end;
+  border-top: 1px solid #e7edf4;
+  border-bottom: 0;
+}
+.social-report-modal footer > button:first-child {
+  border: 0;
+  background: transparent;
+  color: #526378;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .social-report-backdrop {
+    padding: 0.45rem;
+  }
+  .social-report-modal {
+    max-height: 96vh;
+  }
+  .social-report-body,
+  .social-report-modal header,
+  .social-report-modal footer {
+    padding: 0.85rem;
+  }
+}
+.post-menu-wrap {
+  position: relative;
+  z-index: 2;
+}
+.post-menu-wrap .post-menu {
+  position: relative;
+  z-index: 2;
+  padding: 0.1rem;
+}
+.post-menu-wrap .post-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+  margin-top: 0.2rem;
+}
+.post-menu-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+.recommended-users-empty {
+  margin: 0.5rem 1rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #64748b);
+}
+.recommended-user-action-btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}

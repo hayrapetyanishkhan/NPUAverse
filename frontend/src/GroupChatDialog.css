@@ -1,0 +1,159 @@
+.group-chat-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(15, 30, 54, 0.55);
+}
+
+.group-chat-dialog {
+  width: min(100%, 500px);
+  max-height: min(90vh, 700px);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 18px 55px rgba(15, 30, 54, 0.2);
+}
+
+.group-chat-dialog header,
+.group-chat-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.group-chat-dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #17283b;
+}
+
+.group-chat-dialog header button {
+  border: 0;
+  background: transparent;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.group-chat-dialog-label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #17283b;
+}
+
+.group-chat-dialog-label input {
+  min-width: 0;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd7e4;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.group-chat-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.group-chat-selected button {
+  border: 1px solid #bfd2e9;
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
+  background: #edf4fc;
+  color: #00357a;
+  cursor: pointer;
+}
+
+.group-chat-people {
+  min-height: 100px;
+  overflow-y: auto;
+  border: 1px solid #e0e6ee;
+  border-radius: 8px;
+}
+
+.group-chat-people > p {
+  padding: 0.9rem;
+  color: #667788;
+}
+
+.group-chat-people > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 0;
+  border-bottom: 1px solid #edf0f4;
+  padding: 0.6rem 0.75rem;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-chat-people > button:hover,
+.group-chat-people > button[aria-selected='true'] {
+  background: #edf4fc;
+}
+
+.group-chat-people img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.group-chat-people span:not(.group-chat-choice) {
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.group-chat-people small {
+  color: #667788;
+  overflow-wrap: anywhere;
+}
+
+.group-chat-choice {
+  margin-left: auto;
+  color: #00357a;
+  font-weight: 700;
+}
+
+.group-chat-dialog-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.group-chat-dialog footer {
+  justify-content: flex-end;
+}
+
+.group-chat-dialog footer button {
+  border: 1px solid #00357a;
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  background: white;
+  color: #00357a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.group-chat-dialog footer button[type='submit'] {
+  background: #00357a;
+  color: white;
+}
+
+.group-chat-dialog footer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

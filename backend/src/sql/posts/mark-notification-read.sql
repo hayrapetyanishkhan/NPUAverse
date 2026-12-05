@@ -1,0 +1,1 @@
+UPDATE notifications SET is_read = true WHERE notification_id = $1 AND recipient_user_id = $2 RETURNING notification_id AS id, notification_type AS type, sender_user_id AS "senderId", related_post_id AS "postId", related_chat_id AS "chatId"
