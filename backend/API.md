@@ -137,10 +137,10 @@ Database calls in the API routes use `box.run('area/query-name', values, client?
 
 Academic role records are created automatically. Administrators manage group membership, lecturer departments, teaching assignments, and reported posts through the backend. University identifiers still require an administrative data source. User settings are persisted. Browser push requires VAPID credentials and permission on each device. Gmail delivers account OTPs. The current chat API supports persisted private text messages and shared posts; the existing demonstration calls and other chat behavior are not a complete real-time messaging service.
 
-For existing databases, run `npm run db:upgrade` to add platform security settings. The defaults require email verification and expire sessions after 30 minutes of inactivity. Admin registration and password reset always require an email code.
+The security defaults require email verification and expire sessions after 30 minutes of inactivity. Admin registration and password reset always require an email code.
 
 ## Admin email allowlist and browser push
 
 Use an authorized PostgreSQL console to add or remove approved lowercase university addresses in `admin_email_allowlist`. Removing an address also blocks its existing admin sessions. An allowlisted address must still have a verified administrator account and authenticate with a password or an emailed sign-in code.
 
-For an existing database, run `npm run db:upgrade`. Run `npm run push:keys` once on a local installation to save its VAPID keys. For hosting, set stable VAPID keys in the backend environment and serve the website over HTTPS. Users enable browser push in Notification Settings and approve the browser prompt.
+Run `npm run push:keys` once on a local installation to save its VAPID keys. For hosting, set stable VAPID keys in the backend environment and serve the website over HTTPS. Users enable browser push in Notification Settings and approve the browser prompt.

@@ -20,7 +20,6 @@
     "format": "prettier --write \"frontend/src/**/*.{js,jsx}\" \"backend/src/**/*.js\" \"backend/scripts/*.js\"",
     "format:check": "prettier --check \"frontend/src/**/*.{js,jsx}\" \"backend/src/**/*.js\" \"backend/scripts/*.js\"",
     "db:init": "node --env-file=.env backend/scripts/init-db.js",
-    "db:upgrade": "node --env-file=.env backend/scripts/init-db.js --upgrade-security",
     "test:auth": "node --env-file=.env backend/scripts/test-auth-flow.js",
     "test:api": "node --env-file=.env backend/scripts/test-api-routing.js",
     "test:posts": "node --env-file=.env backend/scripts/test-post-flow.js",
