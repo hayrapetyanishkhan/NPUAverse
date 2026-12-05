@@ -58,7 +58,7 @@ function resendWait(response, createdAt, expiresAt) {
   )
 }
 function limit(request, response, scope, max, email) {
-  if (!allowAuthAttempt(request.socket?.remoteAddress, scope, email, max)) {
+  if (!allowAuthAttempt(request.ip || request.socket?.remoteAddress, scope, email, max)) {
     reply(response, 429, {
       error: 'Too many attempts. Try again later.',
     })
@@ -75,7 +75,7 @@ async function session(client, userId, request) {
       digest(token),
       new Date(Date.now() + sessionLifetimeMs),
       request.headers['user-agent']?.slice(0, 500) || null,
-      request.socket.remoteAddress || null,
+      request.ip || request.socket.remoteAddress || null,
     ],
     client,
   )

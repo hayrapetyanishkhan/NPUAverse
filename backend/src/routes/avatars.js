@@ -1,13 +1,10 @@
+import { readUpload, removeUpload, saveUpload } from '../services/uploads.js'
 import { httpError as fail, sendJson as reply } from '../http/json.js'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { box } from '../db/box.js'
 import { currentUser } from '../services/current-user.js'
 
-const avatarDirectory = fileURLToPath(new URL('../../uploads/avatars/', import.meta.url))
 const maxAvatarBytes = 5 * 1024 * 1024
 const avatarTypes = {
   'image/jpeg': 'jpg',
@@ -66,27 +63,26 @@ export async function avatars(request, response, path) {
     const { data, extension } = await readAvatar(request)
     const name = `${randomUUID()}.${extension}`
     const avatarUrl = `/api/avatars/${name}`
-    await mkdir(avatarDirectory, { recursive: true })
-    await writeFile(join(avatarDirectory, name), data, { flag: 'wx' })
+    await saveUpload('avatars', name, data)
 
     try {
       await box.run('avatars/update-own-avatar', [user.user_id, avatarUrl])
     } catch (error) {
-      await unlink(join(avatarDirectory, name)).catch(() => {})
+      await removeUpload('avatars', name).catch(() => {})
       throw error
     }
 
     const previous = /^\/api\/avatars\/([a-f0-9-]{36}\.(?:jpg|png|gif|webp))$/.exec(
       user.avatar_url || '',
     )
-    if (previous) await unlink(join(avatarDirectory, previous[1])).catch(() => {})
+    if (previous) await removeUpload('avatars', previous[1]).catch(() => {})
     return reply(response, 200, { avatarUrl })
   }
 
   const image = /^\/api\/avatars\/([a-f0-9-]{36}\.(jpg|png|gif|webp))$/.exec(path)
   if (request.method === 'GET' && image) {
     try {
-      const data = await readFile(join(avatarDirectory, image[1]))
+      const data = await readUpload('avatars', image[1])
       response.writeHead(200, {
         'Content-Type': mimeTypes[image[2]],
         'Content-Length': data.length,
@@ -94,7 +90,8 @@ export async function avatars(request, response, path) {
         'X-Content-Type-Options': 'nosniff',
       })
       return response.end(data)
-    } catch {
+    } catch (error) {
+      if (error.status === 503) throw error
       return reply(response, 404, { error: 'Profile picture not found.' })
     }
   }

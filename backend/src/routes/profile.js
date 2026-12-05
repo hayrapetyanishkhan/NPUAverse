@@ -1,16 +1,12 @@
+import { removeUpload } from '../services/uploads.js'
 import { httpError as fail, readJson, sendJson as json } from '../http/json.js'
 import { hashPassword, verifyPassword } from '../services/passwords.js'
 import { sessionCookie, sessionTokenHash } from '../services/session-token.js'
-import { unlink } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { box } from '../db/box.js'
 import { pool } from '../db/pool.js'
 import { currentUser } from '../services/current-user.js'
 import { passwordPolicyError } from '../services/password-policy.js'
-
-const avatarDirectory = fileURLToPath(new URL('../../uploads/avatars/', import.meta.url))
 
 function settingsObject(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw fail('Invalid settings.')
@@ -126,7 +122,7 @@ export async function profile(request, response, path) {
       client.release()
     }
     const avatar = /^\/api\/avatars\/([a-f0-9-]{36}\.(?:jpg|png|gif|webp))$/.exec(oldAvatar || '')
-    if (avatar) await unlink(join(avatarDirectory, avatar[1])).catch(() => {})
+    if (avatar) await removeUpload('avatars', avatar[1]).catch(() => {})
     return json(
       response,
       200,

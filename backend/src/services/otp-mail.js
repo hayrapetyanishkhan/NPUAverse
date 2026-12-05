@@ -1,11 +1,21 @@
 import nodemailer from 'nodemailer'
 
+import { gmailApiSettings, sendWithGmailApi } from './gmail-api.js'
+
 class MailConfigurationError extends Error {
   status = 503
 }
 
 function mailSettings() {
-  const provider = process.env.OTP_EMAIL_PROVIDER || 'gmail'
+  const hosted = process.env.RENDER === 'true'
+  const provider = process.env.OTP_EMAIL_PROVIDER || (hosted ? 'gmail-api' : 'gmail')
+
+  if (provider === 'gmail-api') {
+    return { mode: 'email', gmailApi: gmailApiSettings() }
+  }
+
+  if (hosted)
+    throw new MailConfigurationError('Render requires the Gmail API for verification emails.')
 
   if (provider === 'gmail') {
     const user = process.env.GMAIL_USER?.trim()
@@ -53,19 +63,22 @@ export async function sendOtpEmail({ to, code, purpose }) {
       : purpose === 'admin-signin'
         ? 'admin sign-in'
         : 'registration'
-  const { mode, from, transport } = mailSettings()
-  const mailer = nodemailer.createTransport({
-    ...transport,
-    connectionTimeout: 10_000,
-    greetingTimeout: 10_000,
-    socketTimeout: 15_000,
-  })
-
-  await mailer.sendMail({
-    from,
+  const { mode, from, transport, gmailApi } = mailSettings()
+  const message = {
     to,
     subject: `NPUAverse ${label} code`,
     text: `Your NPUAverse ${label} code is ${code}. It expires in 5 minutes. If you did not request this, you can ignore this email.`,
-  })
+  }
+  if (gmailApi) {
+    await sendWithGmailApi(gmailApi, message)
+  } else {
+    const mailer = nodemailer.createTransport({
+      ...transport,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
+    })
+    await mailer.sendMail({ ...message, from })
+  }
   return mode
 }

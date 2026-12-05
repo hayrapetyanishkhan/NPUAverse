@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import pg from 'pg'
 
+import { databaseConfig } from '../src/db/config.js'
+
 const { Client } = pg
 const schemaPath = new URL('../../database/schema.sql', import.meta.url)
 const migrations = [
@@ -10,9 +12,7 @@ const migrations = [
 ].map((file) => new URL(`../../database/migrations/${file}`, import.meta.url))
 const upgrading = process.argv.includes('--upgrade-security')
 
-const client = new Client(
-  process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL } : {},
-)
+const client = new Client(databaseConfig())
 
 try {
   await client.connect()

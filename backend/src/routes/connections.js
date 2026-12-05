@@ -1,15 +1,12 @@
+import { readUpload, removeUpload, saveUpload } from '../services/uploads.js'
 import { httpError as fail, readJson, sendJson as json } from '../http/json.js'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { box } from '../db/box.js'
 import { pool } from '../db/pool.js'
 import { currentUser } from '../services/current-user.js'
 import { listPosts } from './posts.js'
 
-const chatFileDirectory = fileURLToPath(new URL('../../uploads/chats/', import.meta.url))
 const maxChatFileBytes = 20 * 1024 * 1024
 const connectionState = (row, userId) =>
   !row
@@ -417,7 +414,7 @@ export async function connections(request, response, path) {
     }
     for (const file of files.rows)
       if (/^[0-9a-f-]{36}$/.test(file.media_url))
-        await unlink(join(chatFileDirectory, file.media_url)).catch(() => {})
+        await removeUpload('chats', file.media_url).catch(() => {})
     return json(response, 200, { ok: true })
   }
   const restoreChat = /^\/api\/chats\/(\d+)\/restore$/.exec(path)
@@ -712,8 +709,7 @@ export async function connections(request, response, path) {
       if (!bytes.length || bytes.length > maxChatFileBytes)
         throw fail('Attach a file under 20 MB.', 413)
       storedName = randomUUID()
-      await mkdir(chatFileDirectory, { recursive: true })
-      await writeFile(join(chatFileDirectory, storedName), bytes, { flag: 'wx' })
+      await saveUpload('chats', storedName, bytes)
     }
     try {
       saved = storedName
@@ -727,7 +723,7 @@ export async function connections(request, response, path) {
           ])
         : await box.run('connections/create-chat-message', [chatId, userId, content])
     } catch (error) {
-      if (storedName) await unlink(join(chatFileDirectory, storedName)).catch(() => {})
+      if (storedName) await removeUpload('chats', storedName).catch(() => {})
       throw error
     }
     await box.run('connections/show-chat-after-message', [chatId])
@@ -761,8 +757,9 @@ export async function connections(request, response, path) {
     if (!/^[0-9a-f-]{36}$/.test(storedName)) throw fail('File not found.', 404)
     let bytes
     try {
-      bytes = await readFile(join(chatFileDirectory, storedName))
-    } catch {
+      bytes = await readUpload('chats', storedName)
+    } catch (error) {
+      if (error.status === 503) throw error
       throw fail('File not found.', 404)
     }
     const inline =

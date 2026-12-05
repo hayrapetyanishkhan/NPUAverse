@@ -1,11 +1,13 @@
 import pg from 'pg'
 
+import { databaseConfig } from './config.js'
+
 const { Pool } = pg
 
 // pg reads PGHOST, PGPORT, PGUSER, PGPASSWORD, and PGDATABASE by default.
 // DATABASE_URL can override them for a hosted PostgreSQL instance.
 export const pool = new Pool({
-  ...(process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL } : {}),
+  ...databaseConfig(),
   max: 10,
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,

@@ -1,14 +1,11 @@
+import { readUpload, removeUpload, saveUpload } from '../services/uploads.js'
 import { httpError as fail, readJson, sendJson as json } from '../http/json.js'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { box } from '../db/box.js'
 import { pool } from '../db/pool.js'
 import { currentUser } from '../services/current-user.js'
 
-const fileDirectory = fileURLToPath(new URL('../../uploads/resources/', import.meta.url))
 function filesFromInput(input) {
   if (!Array.isArray(input) || input.length > 20) throw fail('Attach at most 20 files.')
   return input.map((item) => {
@@ -257,7 +254,7 @@ export async function resources(request, response, path) {
     const found = await box.run('resources/find-file-access', [userId, path, lecturer, student])
     if (!found.rowCount) throw fail('File not found.', 404)
     try {
-      const data = await readFile(join(fileDirectory, file[1]))
+      const data = await readUpload('resources', file[1])
       const name = found.rows[0].name.replace(/[\r\n"\\]/g, '_')
       const asciiName = name.replace(/[^\x20-\x7e]/g, '_')
       response.writeHead(200, {
@@ -268,7 +265,8 @@ export async function resources(request, response, path) {
         'X-Content-Type-Options': 'nosniff',
       })
       return response.end(data)
-    } catch {
+    } catch (error) {
+      if (error.status === 503) throw error
       throw fail('File not found.', 404)
     }
   }
@@ -314,10 +312,9 @@ export async function resources(request, response, path) {
         await box.run('resources/add-resource-group', [resourceId, assignmentId], client)
       for (const [index, url] of urls.entries())
         await box.run('resources/add-resource-url', [resourceId, index, url], client)
-      if (files.length) await mkdir(fileDirectory, { recursive: true })
       for (const [index, fileItem] of files.entries()) {
         const name = randomUUID()
-        await writeFile(join(fileDirectory, name), fileItem.data, { flag: 'wx' })
+        await saveUpload('resources', name, fileItem.data)
         written.push(name)
         await box.run(
           'resources/add-resource-file',
@@ -333,7 +330,7 @@ export async function resources(request, response, path) {
     } catch (error) {
       if (!committed) {
         await client.query('ROLLBACK')
-        await Promise.all(written.map((name) => unlink(join(fileDirectory, name)).catch(() => {})))
+        await Promise.all(written.map((name) => removeUpload('resources', name).catch(() => {})))
       }
       throw error
     } finally {
@@ -421,10 +418,9 @@ export async function resources(request, response, path) {
           client,
         )
       }
-      if (files.length) await mkdir(fileDirectory, { recursive: true })
       for (const file of files) {
         const name = randomUUID()
-        await writeFile(join(fileDirectory, name), file.data, { flag: 'wx' })
+        await saveUpload('resources', name, file.data)
         written.push(name)
         await box.run(
           'resources/add-resource-file',
@@ -439,7 +435,7 @@ export async function resources(request, response, path) {
         removedFiles.map((file) => {
           const fileName = file.url.split('/').at(-1)
           return /^[a-f0-9-]{36}$/.test(fileName)
-            ? unlink(join(fileDirectory, fileName)).catch(() => {})
+            ? removeUpload('resources', fileName).catch(() => {})
             : Promise.resolve()
         }),
       )
@@ -448,7 +444,7 @@ export async function resources(request, response, path) {
     } catch (error) {
       if (!committed) {
         await client.query('ROLLBACK')
-        await Promise.all(written.map((name) => unlink(join(fileDirectory, name)).catch(() => {})))
+        await Promise.all(written.map((name) => removeUpload('resources', name).catch(() => {})))
       }
       throw error
     } finally {

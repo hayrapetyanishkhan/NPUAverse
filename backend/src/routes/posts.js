@@ -1,12 +1,9 @@
+import { readUpload, removeUpload, saveUpload } from '../services/uploads.js'
 import { httpError as bad, readJson, sendJson as reply } from '../http/json.js'
 import { box } from '../db/box.js'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { pool } from '../db/pool.js'
 import { currentUser } from '../services/current-user.js'
-const mediaDirectory = fileURLToPath(new URL('../../uploads/posts/', import.meta.url))
 const mediaTypes = new Set([
   'image/jpeg',
   'image/png',
@@ -204,7 +201,7 @@ export async function posts(request, response, path) {
         error: 'Media not found.',
       })
     try {
-      const data = await readFile(join(mediaDirectory, media[1]))
+      const data = await readUpload('posts', media[1])
       response.writeHead(200, {
         'Content-Type': found.rows[0].file_type,
         'Content-Length': data.length,
@@ -212,7 +209,8 @@ export async function posts(request, response, path) {
         'X-Content-Type-Options': 'nosniff',
       })
       return response.end(data)
-    } catch {
+    } catch (error) {
+      if (error.status === 503) throw error
       return reply(response, 404, {
         error: 'Media not found.',
       })
@@ -257,15 +255,9 @@ export async function posts(request, response, path) {
       const postId = created.rows[0].post_id
       for (const groupId of groupIds)
         await box.run('posts/add-target-group', [postId, groupId], client)
-      if (attachments.length)
-        await mkdir(mediaDirectory, {
-          recursive: true,
-        })
       for (const file of attachments) {
         const name = randomUUID()
-        await writeFile(join(mediaDirectory, name), file.data, {
-          flag: 'wx',
-        })
+        await saveUpload('posts', name, file.data)
         written.push(name)
         await box.run(
           'posts/add-attachment',
@@ -318,7 +310,7 @@ export async function posts(request, response, path) {
       })
     } catch (error) {
       await client.query('ROLLBACK')
-      await Promise.all(written.map((name) => unlink(join(mediaDirectory, name)).catch(() => {})))
+      await Promise.all(written.map((name) => removeUpload('posts', name).catch(() => {})))
       throw error
     } finally {
       client.release()
