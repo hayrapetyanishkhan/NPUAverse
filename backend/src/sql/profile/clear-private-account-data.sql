@@ -1,5 +1,4 @@
 WITH removed_push AS (DELETE FROM push_subscriptions WHERE user_id = $1),
-removed_admin_codes AS (DELETE FROM admin_signin_challenges WHERE user_id = $1),
 removed_settings AS (DELETE FROM user_settings WHERE user_id = $1),
 removed_blocks AS (DELETE FROM blocked_users WHERE blocking_user_id = $1 OR blocked_user_id = $1),
 removed_connections AS (DELETE FROM connections WHERE requester_user_id = $1 OR target_user_id = $1),

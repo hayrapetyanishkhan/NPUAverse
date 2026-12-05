@@ -57,12 +57,7 @@ export function otpDeliveryMode() {
 }
 
 export async function sendOtpEmail({ to, code, purpose }) {
-  const label =
-    purpose === 'reset'
-      ? 'password reset'
-      : purpose === 'admin-signin'
-        ? 'admin sign-in'
-        : 'registration'
+  const label = purpose === 'reset' ? 'password reset' : 'registration'
   const { mode, from, transport, gmailApi } = mailSettings()
   const message = {
     to,

@@ -22,10 +22,6 @@ const resetCodeDigest = (email, code) =>
   createHmac('sha256', process.env.REGISTRATION_CODE_SECRET)
     .update(`reset:${email}:${code}`)
     .digest('hex')
-const signInCodeDigest = (email, code) =>
-  createHmac('sha256', process.env.REGISTRATION_CODE_SECRET)
-    .update(`admin-signin:${email}:${code}`)
-    .digest('hex')
 const normalizeEmail = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '')
 async function adminEmailAllowed(email, executor) {
   const result = await box.run('auth/admin-email-allowed', [email], executor)
@@ -321,81 +317,6 @@ export async function auth(request, response, path) {
       client.release()
     }
   }
-  if (request.method === 'POST' && path === '/api/auth/admin-code/start') {
-    const { email: input } = await readJson(request)
-    const email = normalizeEmail(input)
-    if (!limit(request, response, 'admin-code-start', 6, email)) return
-    if (!emailPattern.test(email) || email.length > 255) {
-      return reply(response, 400, { error: 'Use a valid polytechnic.am email address.' })
-    }
-    const message = 'If this address belongs to an approved admin, a sign-in code has been sent.'
-    if (!process.env.REGISTRATION_CODE_SECRET)
-      return reply(response, 503, { error: 'Email verification is not configured.' })
-    otpDeliveryMode()
-    const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
-    const client = await pool.connect()
-    try {
-      await client.query('BEGIN')
-      const result = await box.run(
-        'auth/create-admin-signin-code',
-        [email, signInCodeDigest(email, code), new Date(Date.now() + codeLifetimeMs)],
-        client,
-      )
-      if (result.rowCount) await sendOtpEmail({ to: email, code, purpose: 'admin-signin' })
-      await client.query('COMMIT')
-      return reply(response, 200, { message })
-    } catch (error) {
-      await client.query('ROLLBACK')
-      throw error
-    } finally {
-      client.release()
-    }
-  }
-
-  if (request.method === 'POST' && path === '/api/auth/admin-code/verify') {
-    const { email: input, code } = await readJson(request)
-    const email = normalizeEmail(input)
-    if (!limit(request, response, 'admin-code-verify', 15, email)) return
-    const invalid = { error: 'Invalid or expired sign-in code.' }
-    if (
-      !emailPattern.test(email) ||
-      typeof code !== 'string' ||
-      !/^\d{6}$/.test(code) ||
-      !process.env.REGISTRATION_CODE_SECRET
-    )
-      return reply(response, 401, invalid)
-    const client = await pool.connect()
-    try {
-      await client.query('BEGIN')
-      const result = await box.run('auth/lock-admin-signin-code', [email], client)
-      const challenge = result.rows[0]
-      if (!challenge) {
-        await client.query('ROLLBACK')
-        return reply(response, 401, invalid)
-      }
-      if (
-        !timingSafeEqual(
-          Buffer.from(challenge.code_hash, 'hex'),
-          Buffer.from(signInCodeDigest(email, code), 'hex'),
-        )
-      ) {
-        await box.run('auth/fail-admin-signin-code', [challenge.user_id], client)
-        await client.query('COMMIT')
-        return reply(response, 401, invalid)
-      }
-      await box.run('auth/delete-admin-signin-code', [challenge.user_id], client)
-      const account = await box.run('auth/find-login-user', [email], client)
-      const cookie = await session(client, challenge.user_id, request)
-      await client.query('COMMIT')
-      return reply(response, 200, { user: publicUser(account.rows[0]) }, { 'Set-Cookie': cookie })
-    } catch (error) {
-      await client.query('ROLLBACK')
-      throw error
-    } finally {
-      client.release()
-    }
-  }
-
   if (request.method === 'POST' && path === '/api/auth/login') {
     const { email: input, password } = await readJson(request)
     const email = normalizeEmail(input)
@@ -613,7 +534,6 @@ export async function auth(request, response, path) {
         client,
       )
       await box.run('admin/verify-user', [challenge.user_id], client)
-      await box.run('auth/delete-admin-signin-code', [challenge.user_id], client)
       await box.run('auth/revoke-user-sessions', [challenge.user_id], client)
       await box.run('auth/delete-reset-codes', [challenge.user_id], client)
       await client.query('commit')

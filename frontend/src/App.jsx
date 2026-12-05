@@ -1569,10 +1569,6 @@ function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [adminCodeMode, setAdminCodeMode] = useState(false)
-  const [adminCodeEmail, setAdminCodeEmail] = useState('')
-  const [adminCode, setAdminCode] = useState('')
-  const [adminCodeNotice, setAdminCodeNotice] = useState('')
   const [signInErrors, setSignInErrors] = useState({ email: '', password: '' })
 
   useEffect(() => {
@@ -2034,40 +2030,6 @@ function App() {
       active = false
     }
   }, [applyAuthenticatedUser])
-
-  const handleAdminCode = async (event) => {
-    event.preventDefault()
-    const requestedEmail = email.trim()
-    const validationError = validateEmail(requestedEmail)
-    if (validationError) return setAuthMessage(validationError)
-    const verifying = adminCodeEmail === requestedEmail && Boolean(adminCode)
-    if (verifying && !/^\d{6}$/.test(adminCode)) return setAuthMessage('Enter the six-digit code.')
-    setAuthBusy(true)
-    setAuthMessage('')
-    try {
-      const response = await fetch(`/api/auth/admin-code/${verifying ? 'verify' : 'start'}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: requestedEmail, ...(verifying ? { code: adminCode } : {}) }),
-      })
-      const data = await readAccountResponse(response)
-      if (!response.ok) throw new Error(data.error || 'Could not sign in with a code.')
-      if (verifying) {
-        setAdminCodeMode(false)
-        setAdminCodeEmail('')
-        setAdminCode('')
-        setAdminCodeNotice('')
-        applyAuthenticatedUser(data.user)
-      } else {
-        setAdminCodeEmail(requestedEmail)
-        setAdminCodeNotice(data.message)
-      }
-    } catch (error) {
-      setAuthMessage(error.message)
-    } finally {
-      setAuthBusy(false)
-    }
-  }
 
   const handleSignIn = useCallback(
     async (e) => {
@@ -9854,10 +9816,7 @@ function App() {
                 <img src="/assets/images/Polytech_Logo.png" alt="" />
               </div>
               <h2 className="login-title">Sign in</h2>
-              <form
-                onSubmit={adminCodeMode ? handleAdminCode : handleSignIn}
-                className="login-form"
-              >
+              <form onSubmit={handleSignIn} className="login-form">
                 {resetSuccess && (
                   <div className="auth-success-notice" role="status">
                     <span className="auth-success-icon" aria-hidden="true">
@@ -9885,7 +9844,6 @@ function App() {
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value)
-                      setAdminCode('')
                       if (signInErrors.email) {
                         setSignInErrors((prev) => ({
                           ...prev,
@@ -9910,76 +9868,37 @@ function App() {
                     </span>
                   )}
                 </div>
-                {adminCodeMode ? (
-                  adminCodeEmail === email.trim() && (
-                    <>
-                      <p className="forgot-password-description" role="status">
-                        {adminCodeNotice}
-                      </p>
-                      <input
-                        className="input-field"
-                        aria-label="Admin sign-in code"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        value={adminCode}
-                        onChange={(event) => setAdminCode(event.target.value.replace(/\D/g, ''))}
-                      />
-                    </>
-                  )
-                ) : (
-                  <PasswordInput
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value)
-                      if (signInErrors.password) {
-                        setSignInErrors((prev) => ({
-                          ...prev,
-                          password: validatePassword(e.target.value),
-                        }))
-                      }
-                    }}
-                    onBlur={() =>
+                <PasswordInput
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    if (signInErrors.password) {
                       setSignInErrors((prev) => ({
                         ...prev,
-                        password: validatePassword(password),
+                        password: validatePassword(e.target.value),
                       }))
                     }
-                    error={signInErrors.password}
-                    placeholder="Password"
-                    show={showPassword}
-                    onToggle={() => setShowPassword(!showPassword)}
-                    id="password"
-                  />
-                )}
+                  }}
+                  onBlur={() =>
+                    setSignInErrors((prev) => ({
+                      ...prev,
+                      password: validatePassword(password),
+                    }))
+                  }
+                  error={signInErrors.password}
+                  placeholder="Password"
+                  show={showPassword}
+                  onToggle={() => setShowPassword(!showPassword)}
+                  id="password"
+                />
                 {authMessage && (
                   <span className="error-message" role="alert">
                     {authMessage}
                   </span>
                 )}
                 <button type="submit" className="signin-button" disabled={authBusy}>
-                  {adminCodeMode
-                    ? adminCode
-                      ? 'Verify code'
-                      : 'Send admin sign-in code'
-                    : 'Sign in'}
+                  Sign in
                 </button>
-                <div className="signup-link">
-                  <button
-                    type="button"
-                    className="signup-text"
-                    disabled={authBusy}
-                    onClick={() => {
-                      setAdminCodeMode(!adminCodeMode)
-                      setAdminCodeEmail('')
-                      setAdminCode('')
-                      setAdminCodeNotice('')
-                      setAuthMessage('')
-                    }}
-                  >
-                    {adminCodeMode ? 'Use password' : 'Admin sign-in with a code'}
-                  </button>
-                </div>
                 <div className="signup-link forgot-password-link">
                   <a
                     href="#"

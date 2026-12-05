@@ -13,8 +13,6 @@ The HTTP methods and paths are declared in [`src/api/router.js`](src/api/router.
 | POST | `/api/auth/register/verify` | Verify the registration code. |
 | POST | `/api/auth/register/complete` | Create the account and session. |
 | POST | `/api/auth/login` | Sign in with a password. Admin accounts also require an approved address in PostgreSQL. |
-| POST | `/api/auth/admin-code/start` | Send a sign-in OTP to an active, verified admin on the allowlist. |
-| POST | `/api/auth/admin-code/verify` | Verify and consume an admin sign-in code. |
 | GET | `/api/auth/me` | Load the current account and its roles. |
 | POST | `/api/auth/logout` | Revoke the current session. |
 | POST | `/api/auth/password-reset/start` | Send a password-reset code. |
@@ -141,6 +139,6 @@ The security defaults require email verification and expire sessions after 30 mi
 
 ## Admin email allowlist and browser push
 
-Use an authorized PostgreSQL console to add or remove approved lowercase university addresses in `admin_email_allowlist`. Removing an address also blocks its existing admin sessions. An allowlisted address must still have a verified administrator account and authenticate with a password or an emailed sign-in code.
+Use an authorized PostgreSQL console to add or remove approved lowercase university addresses in `admin_email_allowlist`. Removing an address also blocks its existing admin sessions. An allowlisted address must still have a verified administrator account and authenticate with a password.
 
 Run `npm run push:keys` once on a local installation to save its VAPID keys. For hosting, set stable VAPID keys in the backend environment and serve the website over HTTPS. Users enable browser push in Notification Settings and approve the browser prompt.
